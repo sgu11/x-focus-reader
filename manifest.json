@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "X Focus Reader",
+  "description": "X 웹앱(standalone)용 읽기 전용 모드, 수동 아티클 한국어 번역, 미디어 다운로드 확장",
+  "version": "1.3.0",
+  "permissions": ["storage", "offscreen", "downloads"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "content_scripts": [{
+    "matches": ["https://x.com/*"],
+    "js": ["reader.js", "article.js", "download.js"],
+    "css": ["reader.css"]
+  }, {
+    "matches": ["https://x.com/*"],
+    "js": ["media-hook.js"],
+    "run_at": "document_start",
+    "world": "MAIN"
+  }]
+}

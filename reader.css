@@ -1,0 +1,106 @@
+:has(> #x-focus-reader-toggle) {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+}
+:has(> #x-focus-reader-toggle) > :is(div, [role="tablist"]) {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+}
+#x-focus-reader-toggle {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  margin-inline: 4px 8px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #788995;
+  cursor: pointer;
+}
+#x-focus-reader-toggle[aria-pressed="false"]:hover { background: #1d9bf01a; }
+#x-focus-reader-toggle[aria-pressed="true"] { color: inherit; }
+#x-focus-reader-toggle[aria-pressed="true"] svg { stroke-width: 2.6; }
+#x-focus-reader-toggle:focus-visible { outline: 2px solid #1d9bf0; }
+
+#x-focus-reader-article-translate {
+  display: inline-flex;
+  align-items: center;
+  margin: 8px 0 2px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #1d9bf0;
+  font: inherit;
+  font-size: 13px;
+  line-height: 18px;
+  cursor: pointer;
+}
+#x-focus-reader-article-translate:hover:not(:disabled) { text-decoration: underline; }
+#x-focus-reader-article-translate:focus-visible { outline: 2px solid #1d9bf0; outline-offset: 2px; border-radius: 2px; }
+#x-focus-reader-article-translate:disabled { opacity: 0.65; cursor: default; }
+
+/* Collapse the home composer avatar row without hiding the tab bar or timeline. */
+html[data-x-reading][data-x-home] [data-testid="primaryColumn"]
+  :is(div, form, aside, section):not(article *, [role="dialog"] *, [data-testid="cellInnerDiv"] *):has(
+    [data-testid^="UserAvatar-Container-"], [data-testid="Tweet-User-Avatar"],
+    img[src*="/profile_images/"], img[src*="/default_profile_images/"]
+  ):not(:has(
+    article, [data-testid="tweet"], [data-testid="cellInnerDiv"], [role="tablist"],
+    #x-focus-reader-toggle, [data-testid="app-bar-back"], [data-testid="tweetText"]
+  )) { display: none !important; }
+
+/* X renders profile previews outside the timeline, including on detail pages. */
+html[data-x-reading] [data-testid="hoverCardParent"]:not([data-x-author-card]):has([data-testid^="UserAvatar-Container-"]) {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+html[data-x-reading] :is(
+  header[role="banner"],
+  [data-testid="SideNav_NewTweet_Button"],
+  [data-testid="FloatingActionButtons_Tweet_Button"],
+  [data-testid="inline_reply_offscreen"],
+  a:is([href="/compose/post"], [href="/compose/tweet"]):not([role="menuitem"], [role="menu"] *, [data-testid="Dropdown"] *),
+  [data-testid="tweetButtonInline"],
+  [data-testid="primaryColumn"] > [data-testid^="tweetTextarea_"],
+  /* Compact home composer may contain only an avatar and media controls. */
+  [data-testid="primaryColumn"] :is(div, form, aside, section):not(article *, [role="dialog"] *):is(
+    :has(
+      [data-testid="toolBar"], [data-testid="gifSearchButton"], [data-testid="emojiButton"],
+      [data-testid="fileInput"], input[type="file"][accept*="image"],
+      [data-testid="attachments"][role="button"], button[data-testid="attachments"]
+    ),
+    :not(section *, [data-testid="cellInnerDiv"]):has(img, [data-testid^="UserAvatar-Container-"]):has(
+      [aria-label*="GIF" i], button ~ button ~ button, [role="button"] ~ [role="button"] ~ [role="button"]
+    ),
+    :has(
+      [data-testid^="tweetTextarea_"], [data-testid="tweetButtonInline"],
+      [data-testid="tweetButton"], [data-testid="inline_reply_offscreen"],
+      a:is([href="/compose/post"], [href="/compose/tweet"]):not([role="menuitem"], [role="menu"] *, [data-testid="Dropdown"] *)
+    )
+  ):not(:has(
+    article, nav, section, [role="tablist"], [role="region"], [data-testid="cellInnerDiv"],
+    [data-testid="app-bar-back"]
+  )),
+  article:not([data-x-detail]) [role="group"]:has([data-testid="reply"], [data-testid="like"], [data-testid="unlike"], [data-testid="retweet"], [data-testid="unretweet"]),
+  [data-testid="tweet"]:not([data-x-detail]) :is([data-testid="reply"], [data-testid="like"], [data-testid="unlike"], [data-testid="retweet"], [data-testid="unretweet"], [data-testid="bookmark"], [data-testid="removeBookmark"])
+) { display: none !important; }
+html[data-x-reading] main[role="main"] { align-items: center !important; }
+
+html[data-x-reading][data-x-home] {
+  [data-x-boundary="tabs"] { border-bottom: 1px solid color-mix(in srgb, currentColor 18%, transparent) !important; }
+  [data-x-boundary="header"] {
+    margin-bottom: 0 !important;
+    padding-bottom: 0 !important;
+    border-bottom: 0 !important;
+  }
+  [data-x-boundary="spacer"] { display: none !important; }
+  [data-x-boundary="feed"] {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+    border-top: 0 !important;
+  }
+}
