@@ -395,6 +395,58 @@ async function scenario(name, fn) {
       await page.locator('nav button[aria-pressed=false]').waitFor();
     });
 
+    await scenario('edited detail post keeps actions and author hover card', async () => {
+      await worker.evaluate(() => chrome.storage.local.set({reading: true}));
+      await page.goto('https://x.com/author/status/777');
+      await page.locator('nav button[aria-pressed=true]').waitFor();
+      await page.evaluate(() => {
+        document.querySelector('[data-testid="primaryColumn"]').innerHTML = `
+          <article data-testid="tweet" tabindex="0">
+            <div data-testid="User-Name"><a href="/author" role="link">@author</a>
+              <a href="/author/status/777/history"><time></time></a></div>
+            <div data-testid="Tweet-User-Avatar"><a href="/author">사진</a></div>
+            <div data-testid="tweetText">수정된 본문</div>
+            <div role="link"><article data-testid="tweet" tabindex="-1">
+              <a href="/quoted/status/9"><time></time></a>
+              <div data-testid="tweetText">인용 글</div>
+            </article></div>
+            <div role="group">
+              <button data-testid="reply">답글</button>
+              <button data-testid="like">좋아요</button>
+              <a href="/author/status/777/analytics" role="link">조회 700</a>
+            </div>
+          </article>
+          <article data-testid="tweet" tabindex="0">
+            <a href="/other/status/888"><time></time></a>
+            <div data-testid="tweetText">다른 글</div>
+            <div role="group"><button data-testid="reply">답글</button></div>
+          </article>`;
+        document.body.insertAdjacentHTML('beforeend', `
+          <div style="position:fixed;top:150px" data-testid="hoverCardParent"><div data-testid="HoverCard">
+            <div data-testid="UserAvatar-Container-preview">프로필</div>
+          </div></div>`);
+      });
+      const detail = page.locator('article[data-testid="tweet"][data-x-detail]');
+      assert.equal(await detail.count(), 1);
+      assert.equal(await detail.locator('[data-testid="reply"]').isVisible(), true);
+      assert.equal(await detail.locator('[data-testid="like"]').isVisible(), true);
+      assert.equal(await detail.getByText('조회 700').isVisible(), true);
+      assert.equal(await page.locator('article:not([data-x-detail]) [role="group"]:visible').count(), 0);
+      const cards = page.locator('[data-testid="hoverCardParent"]');
+      assert.equal(await cards.first().isVisible(), false);
+      await detail.locator('[data-testid="User-Name"] a[href="/author"]').dispatchEvent('pointerover');
+      await cards.first().evaluate(card => {
+        const fresh = card.cloneNode(true);
+        fresh.insertAdjacentHTML('beforeend', '<a href="/author">프로필</a>');
+        document.body.append(fresh);
+      });
+      assert.equal(await cards.first().isVisible(), false);
+      assert.equal(await cards.last().isVisible(), true);
+      await worker.evaluate(() => chrome.storage.local.set({reading: false}));
+      await page.goto(url);
+      await page.locator('nav button[aria-pressed=false]').waitFor();
+    });
+
     await scenario('non-standalone tabs stay untouched including media-hook', async () => {
       const tab = await context.newPage();
       await tab.goto(url);

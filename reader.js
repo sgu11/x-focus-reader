@@ -138,6 +138,7 @@
 
   // Thread pages include ancestors and replies. Only the expanded post links
   // to the current status, including when it is a long post with a quote.
+  // Edited posts link their timestamp to /history and views to /analytics.
   function statusLink(post, path) {
     const target = path.replace(/\/$/, '').toLowerCase();
     const links = [...post.querySelectorAll('time')]
@@ -147,7 +148,10 @@
       .filter(link => link.closest('article[data-testid="tweet"]') === post));
     return links.find(link => {
       try {
-        return new URL(link.href, location.href).pathname.replace(/\/$/, '').toLowerCase() === target;
+        const linkPath = new URL(link.href, location.href).pathname.replace(/\/$/, '').toLowerCase();
+        if (linkPath === target) return true;
+        if (!linkPath.startsWith(`${target}/`)) return false;
+        return /^(?:history|analytics|photo\/\d+|video\/\d+)$/.test(linkPath.slice(target.length + 1));
       } catch {
         return false;
       }
